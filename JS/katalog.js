@@ -29,6 +29,203 @@ const initServiceCatalog = (signal) => {
   });
 
   /* -----------------------------------------------------------------
+     Cely popis v bubline ("… více")
+     ----------------------------------------------------------------- */
+  // Popis je v karte zkraceny na dva radky (CSS line-clamp). Kde se text
+  // nevejde, pribude na konec druheho radku odkaz "… více", ktery otevre
+  // bublinu s celym textem. Kratke popisy odkaz nedostanou. Ctecky obrazovky
+  // ctou cely text odstavce i bez bubliny - zkraceni je jen vizualni.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let openBubble = null; // { bubble, trigger }
+
+  const placeBubble = ({ bubble, trigger }) => {
+    const rect = trigger.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth;
+    const navBottom = document.querySelector('.primary-nav')?.getBoundingClientRect().bottom || 0;
+    const width = bubble.offsetWidth;
+    const height = bubble.offsetHeight;
+    const gap = 12;
+
+    // Primarne pod odkaz; nad nej jen kdyz dole neni misto a nahore ano.
+    const fitsBelow = rect.bottom + gap + height <= window.innerHeight - 8;
+    const fitsAbove = rect.top - gap - height >= navBottom + 8;
+    const side = !fitsBelow && fitsAbove ? 'top' : 'bottom';
+
+    const center = rect.left + rect.width / 2;
+    const left = Math.min(Math.max(center - width / 2, 12), viewportWidth - width - 12);
+    const top = side === 'top' ? rect.top - gap - height : rect.bottom + gap;
+
+    bubble.dataset.side = side;
+    bubble.style.left = `${left + window.scrollX}px`;
+    bubble.style.top = `${top + window.scrollY}px`;
+    bubble.style.setProperty('--arrow-x', `${Math.min(Math.max(center - left, 18), width - 18)}px`);
+  };
+
+  const closeBubble = ({ returnFocus = false } = {}) => {
+    if (!openBubble) {
+      return;
+    }
+    const { bubble, trigger } = openBubble;
+    openBubble = null;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.removeAttribute('aria-controls');
+    // Odchazejici bublina se jeste chvili animuje - id uvolnime hned pro dalsi.
+    bubble.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+    bubble.removeAttribute('id');
+    bubble.classList.remove('is-open');
+    document.body.classList.remove('has-svc2-bubble');
+    window.setTimeout(() => bubble.remove(), reduceMotion.matches ? 0 : 220);
+    if (returnFocus) {
+      trigger.focus();
+    }
+  };
+
+  const openBubbleFor = (trigger, fromKeyboard) => {
+    const card = trigger.closest('.svc2-card');
+    const description = trigger.parentElement.querySelector('p');
+
+    const bubble = document.createElement('div');
+    bubble.className = 'svc2-bubble';
+    bubble.id = 'svc2-bubble';
+    bubble.setAttribute('role', 'dialog');
+    bubble.setAttribute('aria-labelledby', 'svc2-bubble-title');
+
+    const head = document.createElement('div');
+    head.className = 'svc2-bubble__head';
+    const title = document.createElement('p');
+    title.className = 'svc2-bubble__title';
+    title.id = 'svc2-bubble-title';
+    title.textContent = card?.querySelector('h4')?.textContent.trim() || '';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'svc2-bubble__close';
+    close.setAttribute('aria-label', 'Zavřít popis');
+    close.textContent = '×';
+    close.addEventListener('click', () => closeBubble({ returnFocus: true }));
+    head.append(title, close);
+
+    const text = document.createElement('p');
+    text.className = 'svc2-bubble__text';
+    text.textContent = description?.textContent.trim() || '';
+    bubble.append(head, text);
+
+    // Tabulator z bubliny ven ji zavre, at nezustane viset na strance.
+    bubble.addEventListener('focusout', (event) => {
+      if (openBubble?.bubble === bubble && !bubble.contains(event.relatedTarget) && event.relatedTarget !== trigger) {
+        closeBubble();
+      }
+    });
+
+    document.body.appendChild(bubble);
+    trigger.setAttribute('aria-controls', bubble.id);
+    trigger.setAttribute('aria-expanded', 'true');
+    openBubble = { bubble, trigger };
+    document.body.classList.add('has-svc2-bubble');
+    placeBubble(openBubble);
+    window.requestAnimationFrame(() => bubble.classList.add('is-open'));
+
+    // Z klavesnice presuneme fokus do bubliny; dotyk a mys ho nechaji byt.
+    if (fromKeyboard) {
+      close.focus();
+    }
+
+    // Karta se po klepnuti o par pixelu zvedne (hover efekt) - sipku dorovname.
+    window.setTimeout(() => {
+      if (openBubble?.bubble === bubble) {
+        placeBubble(openBubble);
+      }
+    }, 280);
+  };
+
+  const syncMoreButton = (description) => {
+    const button = description.parentElement?.querySelector('.svc2-desc__more');
+    if (!button) {
+      return;
+    }
+    // Skryta karta (filtr) ma nulovou vysku, takze odkaz zmizi i s ni.
+    button.hidden = description.scrollHeight <= description.clientHeight + 1;
+    if (button.hidden && openBubble?.trigger === button) {
+      closeBubble();
+    }
+  };
+
+  const descriptionObserver = 'ResizeObserver' in window
+    ? new ResizeObserver((entries) => entries.forEach((entry) => syncMoreButton(entry.target)))
+    : null;
+
+  const syncAllDescriptions = () => {
+    serviceCatalog.querySelectorAll('.svc2-desc > p').forEach(syncMoreButton);
+  };
+
+  const enhanceDescriptions = () => {
+    serviceCatalog.querySelectorAll('.svc2-card__body > p').forEach((description) => {
+      const name = description.closest('.svc2-card')?.querySelector('h4')?.textContent.trim() || '';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'svc2-desc';
+      description.replaceWith(wrap);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'svc2-desc__more';
+      button.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', `více – celý popis: ${name}`);
+      const word = document.createElement('span');
+      word.textContent = 'více';
+      button.append('… ', word);
+      // detail === 0: tlacitko spustila klavesnice (Enter/mezernik), ne klepnuti.
+      button.addEventListener('click', (event) => {
+        const wasOpen = openBubble?.trigger === button;
+        closeBubble();
+        if (!wasOpen) {
+          openBubbleFor(button, event.detail === 0);
+        }
+      });
+
+      wrap.append(description, button);
+      if (descriptionObserver) {
+        descriptionObserver.observe(description);
+      } else {
+        syncMoreButton(description);
+      }
+    });
+  };
+
+  document.addEventListener('pointerdown', (event) => {
+    if (openBubble && !openBubble.bubble.contains(event.target) && !openBubble.trigger.contains(event.target)) {
+      closeBubble();
+    }
+  }, { signal });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && openBubble) {
+      closeBubble({ returnFocus: true });
+    }
+  }, { signal });
+
+  window.addEventListener('resize', () => {
+    if (openBubble) {
+      placeBubble(openBubble);
+    }
+    if (!descriptionObserver) {
+      syncAllDescriptions();
+    }
+  }, { signal });
+
+  // Po nacteni pisma se text zalomi jinak, i kdyz vyska odstavce zustane.
+  document.fonts?.ready.then(() => {
+    if (!signal.aborted) {
+      syncAllDescriptions();
+    }
+  });
+
+  signal.addEventListener('abort', () => {
+    descriptionObserver?.disconnect();
+    closeBubble();
+  }, { once: true });
+
+  /* -----------------------------------------------------------------
      Filtrovani a razeni
      ----------------------------------------------------------------- */
 
@@ -43,6 +240,7 @@ const initServiceCatalog = (signal) => {
   };
 
   const updateFilters = () => {
+    closeBubble();
     const cards = currentCards();
     cards.forEach(readCardValues);
 
@@ -201,6 +399,7 @@ const initServiceCatalog = (signal) => {
     });
 
     serviceCatalog.dataset.source = 'database';
+    enhanceDescriptions();
   };
 
   const loadServices = async () => {
@@ -244,6 +443,7 @@ const initServiceCatalog = (signal) => {
   };
 
   // Nejdriv zobrazime staticky zaklad, pak ho tise nahradime daty z databaze.
+  enhanceDescriptions();
   updateFilters();
   loadServices().then((loaded) => {
     if (loaded) {

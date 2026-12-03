@@ -10,7 +10,8 @@ o open-source projekt — podrobnosti v sekci [Autorská práva](#-autorská-pr�
 ## 🚀 Co web umí
 
 - Prezentace salonu, masáží a ceremonií, přizpůsobená desktopu i mobilu
-- Ceník masáží načítaný z databáze, se statickou zálohou pro případ výpadku
+- Ceník masáží načítaný z databáze, se statickou zálohou pro případ výpadku.
+  Zkrácený popis služby jde přes „… více“ otevřít celý v bublině
 - Galerie salonu, ceremonií a dárkových poukazů
 - Moderovaná kniha návštěv — vzkazy se zobrazí až po schválení
 - Přihlášení k odběru novinek e-mailem v patičce, s potvrzením odběru
@@ -66,7 +67,7 @@ třetích stran (Analytics, recenze), proto ho tyto stránky při načtení maž
 │   ├── supabase-config.js   # Napojení na Supabase
 │   ├── guestbook.js         # Kniha návštěv
 │   ├── newsletter.js        # Přihlášení k odběru novinek
-│   ├── katalog.js           # Filtrování katalogu služeb
+│   ├── katalog.js           # Filtrování katalogu služeb, celý popis v bublině
 │   ├── cookie-consent.js    # Souhlas s cookies
 │   ├── ceremony-carousel.js # Karusel ceremonií
 │   ├── ceremony-lightbox.js # Lightbox se zoomem pro galerii ceremonií
