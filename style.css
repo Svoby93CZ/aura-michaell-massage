@@ -991,40 +991,6 @@ header {
   flex-shrink: 0;
 }
 
-/* Upozornění na odběr novinek pod tlačítky; odkaz vede na formulář v patičce. */
-.hero-intro .hero-newsletter {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  font-size: .95rem;
-  line-height: 1.6;
-}
-
-/* Ikona je součástí řádku textu, aby při zalomení a na středu zůstala u něj. */
-.hero-newsletter__icon {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  margin-right: 8px;
-  vertical-align: -4px;
-  color: var(--accent-dark);
-}
-
-.hero-newsletter__nowrap {
-  white-space: nowrap;
-}
-
-.hero-newsletter a {
-  color: var(--accent-dark);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.hero-newsletter a:hover {
-  text-decoration-thickness: 2px;
-}
-
 @media (max-width: 900px) {
   .hero-wrapper {
     flex-direction: column;
@@ -2131,6 +2097,132 @@ header {
 .newsletter-notice__close:hover {
   background: var(--accent-tint);
   color: var(--ink);
+}
+
+/* Bublina s nabídkou odběru (vkládá JS/newsletter.js). Vlevo dole, aby se
+   nepletla s tlačítkem "nahoru" vpravo; vyjede zespodu. */
+.newsletter-bubble {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: var(--layer-overlay);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(340px, calc(100vw - 40px));
+  padding: 16px 10px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-ui);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px);
+  transition: opacity .3s ease, transform .3s ease, visibility .3s;
+}
+
+.newsletter-bubble.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+/* Formulář v patičce je na obrazovce - bublina ustoupí. */
+.newsletter-bubble.is-visible.is-away {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px);
+}
+
+.newsletter-bubble__icon {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  color: var(--accent-dark);
+}
+
+.newsletter-bubble__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.newsletter-bubble__title {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.newsletter-bubble__text {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+.newsletter-bubble__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+  color: var(--on-danger);
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: background-color .15s ease, transform .15s ease;
+}
+
+.newsletter-bubble__cta:hover {
+  background: var(--danger-dark);
+  transform: translateY(-1px);
+}
+
+.newsletter-bubble__close {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  margin: -10px -2px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.newsletter-bubble__close:hover {
+  background: var(--accent-tint);
+  color: var(--ink);
+}
+
+/* Na telefonu přes celou šířku, jen s místem pro tlačítko "nahoru" vpravo. */
+@media (max-width: 600px) {
+  .newsletter-bubble {
+    left: 12px;
+    right: 76px;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newsletter-bubble,
+  .newsletter-bubble.is-visible.is-away {
+    transform: none;
+    transition-duration: .01ms;
+  }
+}
+
+@media print {
+  .newsletter-bubble {
+    display: none;
+  }
 }
 
 @media (max-width: 700px) {

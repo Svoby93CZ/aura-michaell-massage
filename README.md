@@ -14,7 +14,8 @@ o open-source projekt — podrobnosti v sekci [Autorská práva](#-autorská-pr�
 - Galerie salonu, ceremonií a dárkových poukazů
 - Moderovaná kniha návštěv — vzkazy se zobrazí až po schválení
 - Přihlášení k odběru novinek e-mailem v patičce, s potvrzením odběru
-  e-mailem (double opt-in). Newslettery se píšou a rozesílají v Brevo
+  e-mailem (double opt-in), a malá bublina, která na odběr upozorní
+  (dá se zavřít, pak se 30 dní neukáže). Newslettery se píšou a rozesílají v Brevo
 - Plynulé přepínání stránek bez znovunačtení
 - Přístupnost: ovládání z klávesnice, odkaz „Přeskočit na obsah“, viditelný fokus
   a kontrast textu podle WCAG 2.1 AA (světlý i noční režim)
