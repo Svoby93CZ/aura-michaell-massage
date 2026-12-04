@@ -517,6 +517,12 @@ header {
   pointer-events: none;
 }
 
+/* Podstránka sekce (objednávka poukazu pod Obchodem) - zvýrazněná, ale klikací */
+.primary-nav__link[aria-current="true"] {
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+
 .primary-nav__link--cta {
   margin-left: 6px;
   background: var(--danger);
@@ -778,7 +784,12 @@ header {
 .admin-action,
 .map-link,
 .cookie-settings-btn,
-.svc2-card__body a {
+.svc2-card__body a,
+.shop-vouchers__cta,
+.voucher-submit,
+.voucher-pay__download,
+.voucher-done__again,
+.voucher-done__link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -795,14 +806,23 @@ header {
   box-shadow: var(--shadow-sm);
 }
 
-.hero-action-button {
+.hero-action-button,
+.voucher-pay__download,
+.voucher-done__again,
+.voucher-done__link {
   background: var(--surface);
   border-color: var(--line);
   color: var(--accent-dark);
 }
 
 .hero-action-button:hover,
-.hero-action-button:focus-visible {
+.hero-action-button:focus-visible,
+.voucher-pay__download:hover,
+.voucher-pay__download:focus-visible,
+.voucher-done__again:hover,
+.voucher-done__again:focus-visible,
+.voucher-done__link:hover,
+.voucher-done__link:focus-visible {
   transform: translateY(-2px);
   background: var(--accent-tint);
   box-shadow: var(--shadow-md);
@@ -813,7 +833,9 @@ header {
 .guestbook-submit,
 .newsletter__submit,
 .admin-action,
-.map-link {
+.map-link,
+.shop-vouchers__cta,
+.voucher-submit {
   background: var(--danger);
   color: var(--on-danger) !important;
 }
@@ -825,7 +847,11 @@ header {
 .newsletter__submit:hover,
 .admin-action:hover,
 .map-link:hover,
-.map-link:focus-visible {
+.map-link:focus-visible,
+.shop-vouchers__cta:hover,
+.shop-vouchers__cta:focus-visible,
+.voucher-submit:hover,
+.voucher-submit:focus-visible {
   transform: translateY(-2px);
   background: var(--danger-dark);
   box-shadow: var(--shadow-md);
@@ -833,7 +859,8 @@ header {
 
 .guestbook-submit:disabled,
 .newsletter__submit:disabled,
-.admin-action:disabled {
+.admin-action:disabled,
+.voucher-submit:disabled {
   cursor: wait;
   opacity: .6;
   transform: none;
@@ -2483,6 +2510,749 @@ header {
   .shop-gallery img { transition: none; }
 }
 
+/* Tlačítko "Objednat poukaz" pod ukázkami poukazů */
+.shop-vouchers__actions {
+  margin-top: clamp(26px, 4vw, 38px);
+  text-align: center;
+}
+
+.shop-vouchers__cta {
+  padding: 16px 34px;
+  font-size: 1rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* --- Objednávka dárkového poukazu (poukaz.html) --------------------------- */
+
+.page-voucher main.voucher-order {
+  max-width: 1180px;
+  padding-bottom: 72px;
+}
+
+.voucher-order__intro {
+  max-width: 720px;
+  margin: 34px auto 30px;
+  text-align: center;
+}
+
+.voucher-order__back {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: var(--accent-dark);
+  font-family: var(--font-ui);
+  font-size: .85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.voucher-order__back:hover,
+.voucher-order__back:focus-visible { text-decoration: underline; }
+
+.voucher-order__intro h1 {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  line-height: 1.15;
+}
+
+.voucher-order__lead {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  line-height: 1.7;
+}
+
+.voucher-order__notice {
+  max-width: 720px;
+  margin: 0 auto 26px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.voucher-order__notice p { margin: 0; }
+.voucher-order__notice a { color: var(--accent-dark); font-weight: 700; white-space: nowrap; }
+.voucher-order__notice[hidden] { display: none; }
+
+.voucher-order__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(22px, 4vw, 48px);
+  align-items: start;
+}
+
+/* display: grid by jinak přebil atribut hidden. */
+.voucher-order__layout[hidden],
+.voucher-done[hidden],
+.voucher-step[hidden],
+.voucher-pay[hidden],
+.voucher-pay__qr[hidden],
+.voucher-amounts[hidden],
+.voucher-service-group__count[hidden] { display: none; }
+
+.voucher-order__aside {
+  position: sticky;
+  top: calc(var(--nav-h-scrolled) + 20px);
+  display: grid;
+  gap: 14px;
+}
+
+.voucher-preview {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.voucher-preview img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  background: var(--cream-2);
+}
+
+.voucher-preview figcaption {
+  margin: 10px 6px 2px;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: .8rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.voucher-order__mini-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-ui);
+}
+
+.voucher-order__mini-total span {
+  color: var(--ink-soft);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.voucher-order__mini-total strong {
+  color: var(--accent-dark);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.voucher-order__steps { display: grid; gap: 18px; min-width: 0; }
+
+.voucher-step {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+
+/* Legenda jako obyčejný nadpis karty, ne zářez v rámečku fieldsetu. */
+.voucher-step > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+
+.voucher-step > legend + * { clear: both; }
+
+.voucher-step__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.voucher-step__number {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--accent-dark);
+  font-family: var(--font-ui);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.voucher-step__hint {
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-size: .86rem;
+  line-height: 1.6;
+}
+
+.voucher-step__hint--privacy { margin: 16px 0 0; font-size: .8rem; }
+
+.voucher-step a,
+.voucher-done a:not([class]) { color: var(--accent-dark); font-weight: 700; }
+
+/* Motivy */
+.voucher-templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 12px;
+}
+
+.voucher-template {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+.voucher-template input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.voucher-template img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.voucher-template__name { font-size: .84rem; font-weight: 700; }
+
+.voucher-template:hover { border-color: var(--accent-soft); }
+
+.voucher-template:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  box-shadow: var(--shadow-sm);
+}
+
+.voucher-template:has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Částka */
+.voucher-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.voucher-amount {
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: .95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.voucher-amount:hover { border-color: var(--accent); }
+
+.voucher-amount[aria-pressed="true"] {
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+  color: var(--surface);
+}
+
+.voucher-field { display: grid; gap: 6px; align-content: start; }
+
+.voucher-field > label {
+  color: var(--ink);
+  font-size: .86rem;
+  font-weight: 700;
+}
+
+.voucher-field__optional { color: var(--ink-soft); font-weight: 500; }
+
+.voucher-field input,
+.voucher-field textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  color: var(--ink);
+  font: inherit;
+}
+
+.voucher-field textarea { resize: vertical; }
+
+.voucher-field input:focus-visible,
+.voucher-field textarea:focus-visible,
+.voucher-amount:focus-visible,
+.voucher-service input:focus-visible,
+.voucher-choice input:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.voucher-field [aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 25%, transparent);
+}
+
+.voucher-field__hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.voucher-field__hint[data-state="error"] { color: var(--danger); font-weight: 700; }
+
+.voucher-amount-input { position: relative; max-width: 260px; }
+.voucher-amount-input input { padding-right: 46px; }
+
+.voucher-amount-input span {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  color: var(--ink-soft);
+  font-weight: 700;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Služby z ceníku */
+.voucher-services { display: grid; gap: 10px; }
+
+.voucher-service-group {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  overflow: hidden;
+}
+
+.voucher-service-group summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.voucher-service-group summary::-webkit-details-marker { display: none; }
+
+.voucher-service-group summary::after {
+  content: "+";
+  color: var(--accent-dark);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.voucher-service-group[open] summary::after { content: "−"; }
+
+.voucher-service-group summary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.voucher-service-group__title { flex: 1 1 auto; }
+
+.voucher-service-group__count {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-dark);
+  color: var(--surface);
+  font-size: .72rem;
+}
+
+.voucher-service-group__list {
+  display: grid;
+  gap: 2px;
+  padding: 0 8px 10px;
+}
+
+.voucher-service {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.voucher-service:hover,
+.voucher-service:has(input:checked) { background: var(--accent-tint); }
+
+.voucher-service input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.voucher-service__name { font-size: .92rem; line-height: 1.4; }
+
+.voucher-service__meta {
+  color: var(--ink-soft);
+  font-size: .82rem;
+  white-space: nowrap;
+}
+
+/* Podoba poukazu a platba */
+.voucher-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.voucher-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.voucher-choice input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.voucher-choice__body { display: grid; gap: 4px; }
+.voucher-choice__body strong { font-size: .98rem; }
+
+.voucher-choice__body span {
+  color: var(--ink-soft);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.voucher-choice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.voucher-choice.is-disabled { opacity: .55; cursor: not-allowed; }
+
+/* Kontaktní údaje */
+.voucher-contact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.voucher-field--full { grid-column: 1 / -1; }
+
+/* Shrnutí a odeslání */
+.voucher-summary {
+  padding: clamp(20px, 3vw, 28px);
+  border: 2px solid var(--accent-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+
+.voucher-summary__title,
+.voucher-done__summary h3 {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+
+.voucher-summary__items,
+.voucher-done__summary ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voucher-summary__items li,
+.voucher-done__summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.voucher-summary__price { font-weight: 700; white-space: nowrap; }
+
+.voucher-summary__items .voucher-summary__empty,
+.voucher-summary__items .voucher-summary__details {
+  color: var(--ink-soft);
+  font-size: .82rem;
+}
+
+.voucher-summary__total,
+.voucher-done__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.voucher-summary__total span,
+.voucher-done__total span { font-weight: 700; }
+
+.voucher-summary__total strong,
+.voucher-done__total strong {
+  color: var(--accent-dark);
+  font-family: var(--font-heading);
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.voucher-summary__note {
+  margin: 0 0 16px;
+  color: var(--ink-soft);
+  font-size: .8rem;
+}
+
+.voucher-submit {
+  width: 100%;
+  padding: 15px 22px;
+  font-size: 1rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.voucher-status {
+  min-height: 1.3em;
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: .86rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.voucher-status:empty { min-height: 0; margin: 0; }
+.voucher-status[data-state="error"] { color: var(--danger); }
+
+/* Potvrzení */
+.voucher-done { max-width: 880px; margin: 0 auto; }
+
+.voucher-done__card {
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  text-align: center;
+}
+
+.voucher-done__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--success);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.voucher-done h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+  font-weight: 600;
+}
+
+.voucher-done h2:focus { outline: none; }
+
+.voucher-done__lead {
+  max-width: 640px;
+  margin: 0 auto 26px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+.voucher-pay {
+  margin: 0 0 26px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 2px solid var(--accent-soft);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  text-align: left;
+}
+
+.voucher-pay__title {
+  margin: 0 0 16px;
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.voucher-pay__grid {
+  display: grid;
+  grid-template-columns: minmax(170px, 230px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.voucher-pay__qr {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.voucher-pay__qr-code {
+  width: 100%;
+  max-width: 230px;
+  min-height: 120px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.voucher-pay__qr-code svg { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
+
+.voucher-pay__qr figcaption {
+  color: var(--ink-soft);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.voucher-pay__list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0 0 14px;
+}
+
+.voucher-pay__list dt { color: var(--ink-soft); font-size: .86rem; }
+.voucher-pay__list dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+.voucher-pay__hint {
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-size: .8rem;
+  line-height: 1.55;
+}
+
+.voucher-pay__download[hidden] { display: none; }
+
+.voucher-done__summary {
+  max-width: 560px;
+  margin: 0 auto 18px;
+  text-align: left;
+}
+
+.voucher-done__summary > p:last-child {
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: .84rem;
+  line-height: 1.6;
+}
+
+.voucher-done__save {
+  margin: 0 auto;
+  max-width: 560px;
+  color: var(--ink-soft);
+  font-size: .82rem;
+}
+
+.voucher-done__save[hidden] { display: none; }
+
+.voucher-done__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+  .voucher-order__layout { grid-template-columns: 1fr; }
+
+  .voucher-order__aside {
+    position: static;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .voucher-order__intro { margin-top: 22px; }
+  .voucher-choices,
+  .voucher-contact { grid-template-columns: 1fr; }
+  .voucher-pay__grid { grid-template-columns: 1fr; justify-items: center; }
+  .voucher-pay__details { width: 100%; }
+  .voucher-service { grid-template-columns: auto minmax(0, 1fr); }
+  .voucher-service__meta { grid-column: 2; }
+  .voucher-done__actions > * { flex: 1 1 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voucher-template,
+  .voucher-amount,
+  .voucher-choice { transition: none; }
+}
+
 /* 12. Ceremonie -------------------------------------------------------------- */
 
 .ceremony-content-box {
@@ -3244,7 +4014,7 @@ header {
 .section code { font-size: .9em; }
 .privacy-policy__meta { font-size: .9rem; font-style: italic; }
 
-/* 15. Administrace (ceník + kniha návštěv) ------------------------------------ */
+/* 15. Administrace (ceník, galerie, kniha návštěv, poukazy) --------------------- */
 
 /* Administrace (admin.html) - samostatna mini-aplikace mimo hlavni layout webu.
    Pouziva stejne tokeny jako zbytek webu, takze funguje i nocni rezim. */
@@ -3536,7 +4306,7 @@ header {
 
 .admin-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin: 20px 0;
 }
@@ -4113,14 +4883,457 @@ header {
   border-top: 1px solid var(--line);
 }
 
+/* --- Darkove poukazy ------------------------------------------------- */
+
+.admin-segmented--wrap { flex-wrap: wrap; }
+
+.admin-segmented__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: .7rem;
+}
+
+.admin-voucher-alerts {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.admin-voucher-alerts[hidden] { display: none; }
+
+.admin-voucher-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+.admin-voucher-alert p { margin: 0; flex: 1 1 260px; }
+
+.admin-voucher-alert[data-type="warn"] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.admin-voucher-alert[data-type="ok"] p { color: var(--success); font-weight: 700; }
+
+.admin-voucher-alert[data-type="ok"] p::before { content: "✓ "; }
+
+.admin-voucher-orders,
+.admin-voucher-templates { display: grid; gap: 12px; }
+
+.admin-voucher-orders__hint { margin-bottom: 2px; }
+
+.admin-voucher-order {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.admin-voucher-order:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); }
+.admin-voucher-order[data-status="new"] { border-left: 4px solid var(--accent); }
+.admin-voucher-order[data-status="cancelled"] { opacity: .62; }
+
+.admin-voucher-order__thumb {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--cream-2);
+  font-size: 1.6rem;
+}
+
+.admin-voucher-order__thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.admin-voucher-order__body { min-width: 0; display: grid; gap: 4px; }
+
+.admin-voucher-order__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.admin-voucher-order__title strong {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.admin-voucher-order__name { font-weight: 700; font-size: .92rem; }
+
+.admin-voucher-order__content,
+.admin-voucher-order__meta,
+.admin-voucher-order__dedication {
+  margin: 0;
+  font-size: .82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-voucher-order__content { font-weight: 600; }
+.admin-voucher-order__meta { color: var(--ink-soft); }
+.admin-voucher-order__dedication { color: var(--ink-soft); font-style: italic; }
+
+.admin-voucher-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-voucher-intro .admin-field__hint { flex: 1 1 320px; font-size: .8rem; }
+
+.admin-voucher-templates { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+
+.admin-voucher-template {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.admin-voucher-template:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); }
+.admin-voucher-template[data-available="true"] { border-color: var(--accent); }
+
+.admin-voucher-template__image {
+  aspect-ratio: 4 / 3;
+  background: var(--cream-2);
+}
+
+.admin-voucher-template__image img { width: 100%; height: 100%; object-fit: cover; }
+
+.admin-voucher-template__missing {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  color: var(--danger);
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+.admin-voucher-template[data-available="false"] .admin-voucher-template__image img { opacity: .55; }
+
+.admin-voucher-template__body { display: grid; gap: 6px; padding: 12px 14px 4px; }
+
+.admin-voucher-template__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.admin-voucher-template__title strong {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.admin-voucher-template__meta {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: .76rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-voucher-template__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px 14px;
+}
+
+/* Okna s náhledem poukazu: vlevo obrázek, vpravo údaje. */
+.admin-modal__dialog--wide { width: min(1120px, 100%); }
+
+.admin-modal__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.admin-voucher-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px 28px;
+}
+
+.admin-voucher-editor__preview {
+  position: sticky;
+  top: 84px;
+  display: grid;
+  gap: 12px;
+}
+
+.admin-voucher-editor__body { display: grid; gap: 16px; min-width: 0; }
+
+.admin-voucher-editor__download { display: grid; gap: 6px; justify-items: start; }
+
+/* Stažení čeká na schválení, ne na načítání - kurzor "wait" by mátl. */
+.admin-voucher-editor__download .admin-action:disabled { cursor: not-allowed; }
+
+/* Tlačítka okna zůstávají vidět i při posouvání dlouhého formuláře. */
+.admin-voucher-editor__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  grid-column: 1 / -1;
+  align-items: center;
+  padding-bottom: 14px;
+  background: var(--surface);
+}
+
+.admin-voucher-editor__footer-side,
+.admin-voucher-editor__footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-voucher-editor__footer-side { margin-right: auto; }
+.admin-voucher-editor__footer-main { justify-content: flex-end; }
+
+.admin-voucher-canvas {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--cream-2);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-voucher-canvas canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.admin-voucher-canvas canvas[hidden] { display: none; }
+
+.admin-voucher-canvas__empty {
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  margin: 0;
+  padding: 24px;
+  color: var(--ink-soft);
+  font-size: .86rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.admin-voucher-canvas__empty[hidden] { display: none; }
+
+/* Oblast pro text v editoru motivu. Okolí oblasti se ztmaví, aby bylo
+   vidět, kam se text nakreslí. */
+.admin-voucher-canvas--editable {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.admin-voucher-area {
+  position: absolute;
+  border: 2px dashed var(--accent);
+  border-radius: 4px;
+  box-shadow: 0 0 0 9999px rgba(28, 15, 9, .28);
+  cursor: move;
+}
+
+.admin-voucher-area[hidden] { display: none; }
+
+.admin-voucher-canvas--editable.is-dragging .admin-voucher-area { border-style: solid; }
+
+.admin-voucher-area__handle {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--shadow-sm);
+  cursor: nwse-resize;
+}
+
+.admin-voucher-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  font-size: .84rem;
+}
+
+.admin-voucher-facts dt { color: var(--ink-soft); }
+.admin-voucher-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.admin-voucher-facts a { color: var(--accent-dark); }
+
+.admin-voucher-items h4 {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.admin-voucher-items ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: .86rem;
+}
+
+.admin-voucher-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.admin-voucher-items li strong { white-space: nowrap; }
+
+.admin-voucher-items__total {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+
+.admin-voucher-items__total strong {
+  color: var(--accent-dark);
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+}
+
+.admin-voucher-note {
+  padding: 12px 14px;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-tint);
+  font-size: .84rem;
+}
+
+.admin-voucher-note[hidden] { display: none; }
+.admin-voucher-note p { margin: 4px 0 0; line-height: 1.55; white-space: pre-wrap; }
+
+.admin-form__grid--tight { margin-bottom: 0; }
+
+.admin-voucher-paid { align-self: center; }
+
+.admin-field input[type="color"] {
+  width: 72px;
+  height: 44px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+/* Nastavení poukazů */
+.admin-voucher-settings {
+  display: grid;
+  gap: 18px;
+  max-width: 780px;
+}
+
+.admin-voucher-fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+}
+
+.admin-voucher-fieldset legend {
+  padding: 0 6px;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.admin-voucher-fieldset .admin-form__grid { margin-bottom: 0; }
+
+.admin-voucher-fieldset--compact { padding: 12px 14px 14px; }
+.admin-voucher-fieldset--compact legend { font-family: var(--font-ui); font-size: .8rem; font-weight: 700; }
+
+.admin-voucher-area-inputs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-field__hint[data-state="error"] { color: var(--danger); font-weight: 700; }
+
+.admin-voucher-settings__footer { display: flex; justify-content: flex-end; }
+
 /* --- Responzivita ---------------------------------------------------- */
 
-@media (max-width: 980px) {
-  .admin-tabs { grid-template-columns: 1fr; }
+@media (max-width: 1100px) {
+  .admin-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .admin-voucher-editor { grid-template-columns: 1fr; }
+  .admin-voucher-editor__preview { position: static; }
 }
 
 @media (max-width: 760px) {
   .admin-form__grid { grid-template-columns: 1fr; }
+
+  .admin-voucher-order {
+    grid-template-columns: 60px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .admin-voucher-order__thumb { width: 60px; height: 60px; }
+  .admin-voucher-order__actions { grid-column: 1 / -1; }
+  .admin-voucher-area-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .admin-gallery-item {
     grid-template-columns: auto 70px minmax(0, 1fr);
@@ -4137,6 +5350,15 @@ header {
 
   .admin-service__thumb { width: 70px; height: 56px; }
   .admin-service__actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+@media (max-width: 640px) {
+  .admin-tabs { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  /* Na telefonu by lepící lišta s tlačítky zabrala půl obrazovky. */
+  .admin-voucher-editor__footer { position: static; padding-bottom: 0; }
 }
 
 @media (max-width: 560px) {
@@ -4451,3 +5673,6 @@ html.spa-busy {
 .voucher-info p:last-child { margin-bottom: 0; }
 .voucher-info__lead { color: var(--danger); font-size: 1.3em; font-weight: 700; }
 .voucher-info__highlight { color: var(--success); font-size: 1.1em; }
+.voucher-info__link { color: var(--accent-dark); font-weight: 700; text-decoration: none; }
+.voucher-info__link:hover,
+.voucher-info__link:focus-visible { text-decoration: underline; }

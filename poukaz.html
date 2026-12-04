@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="cs">
+<!-- 
+  Aura Michaell Massage - Objednávka dárkového poukazu
+  Popis: Objednávka dárkového poukazu přes web. Logika je v JS/voucher-order.js,
+  databázová část v supabase-vouchers.sql.
+-->
+<head>
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('theme');
+        var theme = stored || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        if (theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Objednejte dárkový poukaz na masáž online: vyberte částku nebo masáže z ceníku, připište věnování a zvolte digitální, nebo tištěný poukaz." />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:title" content="Objednat dárkový poukaz - Aura Michaell Massage" />
+  <meta property="og:description" content="Objednejte dárkový poukaz na masáž online: vyberte částku nebo masáže z ceníku, připište věnování a zvolte digitální, nebo tištěný poukaz." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://auramichaell.cz/poukaz.html" />
+  <meta property="og:image" content="https://auramichaell.cz/galerie/Poukazy/Poukaz%201000%2C-.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://auramichaell.cz/galerie/Poukazy/Poukaz%201000%2C-.webp" />
+  <meta name="twitter:image:alt" content="Dárkový poukaz Aura Michaell Massage" />
+
+  <!-- Ostatní bezpečnostní hlavičky posílá server (.htaccess), z <meta> by je prohlížeč ignoroval -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <!-- Titulek stránky -->
+  <title>Objednat dárkový poukaz - Aura Michaell Massage</title>
+  <link rel="canonical" href="https://auramichaell.cz/poukaz.html" />
+  <!-- Ochrana přihlášení do administrace - musí běžet dřív než skripty třetích stran -->
+  <script>
+    (function () {
+      // Odkaz z e-mailu na obnovu hesla vede na úvodní stránku s přihlášením
+      // v adrese. Pošleme ho rovnou do administrace, ať ho tu nevidí Analytics.
+      if (/(^#|&)access_token=/.test(location.hash)) {
+        location.replace('admin.html' + location.hash);
+        return;
+      }
+
+      // Přihlášení z administrace na veřejné stránce nemá co dělat: běží tu
+      // skripty třetích stran, které by ho mohly přečíst. Smažeme ho.
+      var clearAdminSession = function () {
+        try {
+          [localStorage, sessionStorage].forEach(function (storage) {
+            Object.keys(storage).forEach(function (key) {
+              if (/^sb-.+-auth-token/.test(key)) {
+                storage.removeItem(key);
+              }
+            });
+          });
+        } catch (e) {}
+      };
+
+      clearAdminSession();
+      // Tlačítko Zpět obnoví stránku z paměti bez nového spuštění skriptů.
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+          clearAdminSession();
+        }
+      });
+    })();
+  </script>
+  <!-- Google Analytics se stáhne až po souhlasu návštěvníka (JS/cookie-consent.js).
+       Tady jen fronta příkazů pro gtag a výchozí stav: vše odmítnuto. -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      analytics_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      wait_for_update: 500
+    });
+  </script>
+  <!-- Ikona stránky, fonty a hlavní stylesheet -->
+  <link rel="icon" type="image/webp" href="galerie/logo.webp" />
+  <link rel="stylesheet" href="style.css?v=ed4f7bca" />
+</head>
+<body class="page-shop page-voucher">
+<div id="spa-root" data-view="poukaz">
+  <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+  <!-- Hlavní navigační panel -->
+  <nav class="primary-nav" aria-label="Hlavní navigace">
+    <div class="primary-nav__inner">
+      <a class="primary-nav__brand" href="index.html">
+        <img src="galerie/logo.webp" alt="Aura Michaell Massage" width="42" height="42">
+        <span class="primary-nav__brand-text">Aura Michaell<span>Massage</span></span>
+      </a>
+      <div class="primary-nav__menu" id="primary-menu">
+        <a class="primary-nav__link" href="index.html">Úvod</a>
+        <a class="primary-nav__link" href="about.html">O mně</a>
+        <a class="primary-nav__link" href="msginfo.html">Masáže a ceník</a>
+        <a class="primary-nav__link" href="ceremonie.html">Ceremonie</a>
+        <a class="primary-nav__link" href="obchod.html" aria-current="true">Obchod a poukazy</a>
+        <a class="primary-nav__link" href="index.html#guestbook-title">Kniha návštěv</a>
+        <a class="primary-nav__link primary-nav__link--cta" href="https://aura-michaell-massage.reservio.com" target="_blank" rel="noopener noreferrer">Rezervovat</a>
+      </div>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">
+        <span class="theme-toggle__track" aria-hidden="true">
+          <span class="theme-toggle__icon theme-toggle__icon--sun">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/>
+              <line x1="12" y1="2" x2="12" y2="4.5"/>
+              <line x1="12" y1="19.5" x2="12" y2="22"/>
+              <line x1="2" y1="12" x2="4.5" y2="12"/>
+              <line x1="19.5" y1="12" x2="22" y2="12"/>
+              <line x1="4.9" y1="4.9" x2="6.6" y2="6.6"/>
+              <line x1="17.4" y1="17.4" x2="19.1" y2="19.1"/>
+              <line x1="4.9" y1="19.1" x2="6.6" y2="17.4"/>
+              <line x1="17.4" y1="6.6" x2="19.1" y2="4.9"/>
+            </svg>
+          </span>
+          <span class="theme-toggle__stars"></span>
+          <span class="theme-toggle__icon theme-toggle__icon--moon">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+              <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z"/>
+            </svg>
+          </span>
+          <span class="theme-toggle__thumb"></span>
+        </span>
+        <span class="theme-toggle__label">Přepnout noční režim</span>
+      </button>
+      <button class="primary-nav__toggle" type="button" aria-expanded="false" aria-controls="primary-menu">
+        <span class="primary-nav__toggle-bar"></span><span class="primary-nav__toggle-bar"></span><span class="primary-nav__toggle-bar"></span>
+        <span class="primary-nav__toggle-label">Otevřít navigaci</span>
+      </button>
+    </div>
+  </nav>
+  <!-- Hlavní obsah stránky -->
+  <main id="obsah" class="container voucher-order" data-voucher-order>
+    <header class="voucher-order__intro">
+      <a class="voucher-order__back" href="obchod.html">← Zpět do obchodu</a>
+      <p class="shop-section-kicker">Dárkové poukazy</p>
+      <h1>Objednat dárkový poukaz</h1>
+      <p class="voucher-order__lead">
+        Poukaz si sestavíte sami: zvolte částku, masáže z ceníku, nebo obojí. Připište věnování
+        a vyberte, jestli ho chcete poslat e-mailem, nebo si ho vyzvednout vytištěný v salonu.
+      </p>
+    </header>
+
+    <!-- Stav načítání a případné hlášky. Bez JavaScriptu se objednávka odeslat nedá. -->
+    <div class="voucher-order__notice" data-voucher-notice role="status" aria-live="polite">
+      <p>Načítám nabídku poukazů…</p>
+    </div>
+    <noscript>
+      <div class="voucher-order__notice">
+        <p>Objednávka poukazu potřebuje zapnutý JavaScript. Poukaz můžete objednat i po telefonu
+          na čísle <a href="tel:+420727836338">+420 727 836 338</a> nebo osobně v salonu.</p>
+      </div>
+    </noscript>
+
+    <form class="voucher-order__layout" data-voucher-form hidden novalidate>
+      <!-- Levý sloupec: motiv poukazu a průběžná cena -->
+      <aside class="voucher-order__aside" aria-label="Motiv a cena poukazu">
+        <figure class="voucher-preview">
+          <img alt="" data-voucher-preview-image width="800" height="800" decoding="async" hidden>
+          <figcaption data-voucher-preview-caption>Ukázka motivu. Hotový poukaz s vaším textem připravím a pošlu já.</figcaption>
+        </figure>
+        <p class="voucher-order__mini-total" aria-hidden="true">
+          <span>Celkem</span>
+          <strong data-voucher-mini-total>0 Kč</strong>
+        </p>
+      </aside>
+
+      <div class="voucher-order__steps">
+        <fieldset class="voucher-step" data-voucher-template-step hidden>
+          <legend class="voucher-step__title"><span class="voucher-step__number" aria-hidden="true">1</span> Motiv poukazu</legend>
+          <div class="voucher-templates" data-voucher-templates></div>
+        </fieldset>
+
+        <fieldset class="voucher-step">
+          <legend class="voucher-step__title"><span class="voucher-step__number" aria-hidden="true" data-voucher-step-number>2</span> Hodnota poukazu</legend>
+          <p class="voucher-step__hint">Vyberte částku, nebo napište vlastní. Když chcete darovat jen konkrétní masáž, nechte pole prázdné a vyberte ji níže.</p>
+          <div class="voucher-amounts" role="group" aria-label="Nabízené částky" data-voucher-presets></div>
+          <div class="voucher-field voucher-field--amount">
+            <label for="voucher-amount">Částka v korunách</label>
+            <div class="voucher-amount-input">
+              <input id="voucher-amount" name="amount" type="number" inputmode="numeric" step="1" min="0" placeholder="např. 1200" data-voucher-amount aria-describedby="voucher-amount-hint">
+              <span aria-hidden="true">Kč</span>
+            </div>
+            <p class="voucher-field__hint" id="voucher-amount-hint" data-voucher-amount-hint></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="voucher-step" data-voucher-services-step>
+          <legend class="voucher-step__title"><span class="voucher-step__number" aria-hidden="true" data-voucher-step-number>3</span> Masáže a služby</legend>
+          <p class="voucher-step__hint">Můžete vybrat i víc služeb najednou, třeba masáž a zábal. Cena se přičte k částce výše.</p>
+          <div class="voucher-services" data-voucher-services></div>
+        </fieldset>
+
+        <fieldset class="voucher-step">
+          <legend class="voucher-step__title"><span class="voucher-step__number" aria-hidden="true" data-voucher-step-number>4</span> Věnování</legend>
+          <div class="voucher-field">
+            <label for="voucher-dedication">Text na poukaz <span class="voucher-field__optional">(nepovinné)</span></label>
+            <textarea id="voucher-dedication" name="dedication" rows="3" maxlength="200" placeholder="Např. Pro maminku k Vánocům, ať si odpočine. S láskou Petr" aria-describedby="voucher-dedication-count"></textarea>
+            <p class="voucher-field__hint" id="voucher-dedication-count" data-voucher-dedication-count>Nejvýš 200 znaků na 4 řádcích.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="voucher-step">
+          <legend class="voucher-step__title"><span class="voucher-step__number" aria-hidden="true" data-voucher-step-number>5</span> Podoba poukazu</legend>
+          <div class="voucher-choices">
+            <label class="voucher-choice">
+              <input type="radio" name="delivery" value="digital" checked>
+              <span class="voucher-choice__body">
+                <strong>Digitální</strong>
+                <span>Poukaz jako obrázek pošlu na váš e-mail. Můžete ho vytisknout nebo poslat dál.</span>
+              </span>
+            </label>
+            <label class="voucher-choice">
+              <input type="radio" name="delivery" value="physical">
+              <span class="voucher-choice__body">
+                <strong>Tištěný</strong>
+                <span>Poukaz vytisknu a připravím k vyzvednutí v salonu, Šmilovského 663/1, Bruntál.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="voucher-step">
+          <legend class="voucher-step__title"><span class="voucher-step__number" aria-hidden="true" data-voucher-step-number>6</span> Platba</legend>
+          <div class="voucher-choices">
+            <label class="voucher-choice">
+              <input type="radio" name="payment" value="transfer" checked>
+              <span class="voucher-choice__body">
+                <strong>Převodem na účet</strong>
+                <span data-voucher-transfer-text>Po odeslání objednávky se ukáže QR kód pro platbu z bankovní aplikace.</span>
+              </span>
+            </label>
+            <label class="voucher-choice" data-voucher-cash-choice>
+              <input type="radio" name="payment" value="cash" disabled>
+              <span class="voucher-choice__body">
+                <strong>Hotově při převzetí</strong>
+                <span data-voucher-cash-text>Jen u tištěného poukazu, zaplatíte při vyzvednutí v salonu.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="voucher-step">
+          <legend class="voucher-step__title"><span class="voucher-step__number" aria-hidden="true" data-voucher-step-number>7</span> Vaše údaje</legend>
+          <div class="voucher-contact">
+            <div class="voucher-field">
+              <label for="voucher-name">Jméno a příjmení</label>
+              <input id="voucher-name" name="name" type="text" maxlength="80" required autocomplete="name">
+            </div>
+            <div class="voucher-field">
+              <label for="voucher-email">E-mail</label>
+              <input id="voucher-email" name="email" type="email" maxlength="254" required autocomplete="email" placeholder="jmeno@email.cz">
+            </div>
+            <div class="voucher-field">
+              <label for="voucher-phone">Telefon <span class="voucher-field__optional">(nepovinné)</span></label>
+              <input id="voucher-phone" name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="777 123 456">
+            </div>
+            <div class="voucher-field voucher-field--full">
+              <label for="voucher-note">Poznámka <span class="voucher-field__optional">(nepovinné)</span></label>
+              <textarea id="voucher-note" name="note" rows="2" maxlength="500" placeholder="Třeba kdy si chcete tištěný poukaz vyzvednout"></textarea>
+            </div>
+          </div>
+          <div class="newsletter__honeypot" aria-hidden="true">
+            <label for="voucher-website">Web</label>
+            <input id="voucher-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <p class="voucher-step__hint voucher-step__hint--privacy">
+            Údaje použiju jen k vyřízení objednávky. <a href="privacy-policy.html#poukazy">Jak s nimi zacházím</a>
+          </p>
+        </fieldset>
+
+        <section class="voucher-summary" aria-labelledby="voucher-summary-title">
+          <h2 id="voucher-summary-title" class="voucher-summary__title">Shrnutí objednávky</h2>
+          <ul class="voucher-summary__items" data-voucher-summary-items></ul>
+          <p class="voucher-summary__total">
+            <span>Celkem k úhradě</span>
+            <strong data-voucher-total>0 Kč</strong>
+          </p>
+          <p class="voucher-summary__note" data-voucher-validity-note></p>
+          <button type="submit" class="voucher-submit" data-voucher-submit>Odeslat objednávku</button>
+          <p class="voucher-status" data-voucher-status role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </form>
+
+    <!-- Potvrzení po odeslání. Obsah doplní JS/voucher-order.js. -->
+    <section class="voucher-done" data-voucher-done hidden aria-labelledby="voucher-done-title">
+      <div class="voucher-done__card">
+        <p class="voucher-done__icon" aria-hidden="true">✓</p>
+        <h2 id="voucher-done-title" tabindex="-1" data-voucher-done-title>Děkuji za objednávku</h2>
+        <p class="voucher-done__lead" data-voucher-done-lead></p>
+
+        <div class="voucher-pay" data-voucher-pay hidden>
+          <h3 class="voucher-pay__title">Platba převodem</h3>
+          <div class="voucher-pay__grid">
+            <figure class="voucher-pay__qr" data-voucher-qr-figure>
+              <div class="voucher-pay__qr-code" data-voucher-qr></div>
+              <figcaption>QR Platba</figcaption>
+            </figure>
+            <div class="voucher-pay__details">
+              <dl class="voucher-pay__list" data-voucher-pay-list></dl>
+              <p class="voucher-pay__hint">Naskenujte QR kód v aplikaci své banky, platba se vyplní sama. Na telefonu si kód můžete uložit a v aplikaci banky ho nahrát jako obrázek.</p>
+              <button type="button" class="voucher-pay__download" data-voucher-qr-download>Uložit QR kód</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="voucher-done__summary">
+          <h3>Co jste objednali</h3>
+          <ul data-voucher-done-items></ul>
+          <p class="voucher-done__total"><span>Celkem</span> <strong data-voucher-done-total></strong></p>
+          <p data-voucher-done-details></p>
+        </div>
+
+        <p class="voucher-done__save">Platební údaje vám e-mailem nechodí. Uložte si prosím tuto stránku, nebo si ji vyfoťte.</p>
+
+        <div class="voucher-done__actions">
+          <a class="voucher-done__link" href="obchod.html">Zpět do obchodu</a>
+          <button type="button" class="voucher-done__again" data-voucher-again>Objednat další poukaz</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <section class="newsletter" id="novinky" aria-labelledby="newsletter-title">
+        <div class="newsletter__inner">
+          <div class="newsletter__intro">
+            <h2 id="newsletter-title" class="newsletter__title">Novinky e-mailem</h2>
+            <p class="newsletter__text">Akce, novinky a dárkové poukazy. Píšu jen občas a odhlásit se můžete kdykoli jedním kliknutím.</p>
+          </div>
+          <form class="newsletter__form" data-newsletter-form>
+            <div class="newsletter__honeypot" aria-hidden="true">
+              <label for="newsletter-website">Web</label>
+              <input id="newsletter-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <label class="newsletter__label" for="newsletter-email">Váš e-mail</label>
+            <div class="newsletter__row">
+              <input id="newsletter-email" name="email" type="email" maxlength="254" required autocomplete="email" placeholder="jmeno@email.cz">
+              <button type="submit" class="newsletter__submit">Odebírat novinky</button>
+            </div>
+            <label class="newsletter__consent">
+              <input name="consent" type="checkbox" required>
+              <span>Souhlasím se zasíláním novinek e-mailem. <a href="privacy-policy.html#newsletter">Jak s e-mailem zacházím</a></span>
+            </label>
+            <p class="newsletter__status" data-newsletter-status role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+      <div class="site-footer__bar">
+        <div class="site-footer__copy">© 2026 Aura Michaell Massage. Všechna práva vyhrazena.</div>
+        <nav class="site-footer__links" aria-label="Odkazy v patičce">
+          <a href="https://instagram.com/aura_michaell_massage" target="_blank" rel="noopener noreferrer" class="site-footer__link">
+            <img src="galerie/instalogo.png" alt="">
+            <span>Instagram</span>
+          </a>
+          <a href="https://www.facebook.com/share/14E6Ab1e1UW/" target="_blank" rel="noopener noreferrer" class="site-footer__link">
+            <img src="galerie/fb.png" alt="">
+            <span>Facebook</span>
+          </a>
+          <a href="privacy-policy.html" class="site-footer__link">
+            <img src="galerie/GDPRlogo.png" alt="">
+            <span>Ochrana osobních údajů</span>
+          </a>
+        </nav>
+      </div>
+    </footer>
+
+  <div id="lightbox" class="modal" role="dialog" aria-modal="true" aria-label="Náhled obrázku" aria-hidden="true">
+    <button type="button" class="modal-close" aria-label="Zavřít náhled">×</button>
+    <button type="button" class="modal-nav modal-nav--prev" aria-label="Předchozí obrázek">❮</button>
+    <img src="" alt="Rozšířený náhled" id="lightbox-img">
+    <button type="button" class="modal-nav modal-nav--next" aria-label="Další obrázek">❯</button>
+  </div>
+  <!-- Plovoucí tlačítko návratu nahoru -->
+  <button id="scrollTopBtn" type="button" title="Zpět nahoru" aria-label="Zpět nahoru">↑</button>
+</div>
+
+  <!-- Sdílená interaktivita: router pohledů + funkce jednotlivých stránek -->
+  <script src="JS/router.js?v=95456947" defer></script>
+  <script src="JS/supabase-config.js?v=93adcc46" defer></script>
+  <script src="JS/logo-draw.js?v=9480dca5" defer></script>
+  <script src="JS/main.js?v=c66e654b" defer></script>
+  <script src="JS/guestbook.js?v=19d539fa" defer></script>
+  <script src="JS/newsletter.js?v=72ff8a3a" defer></script>
+  <script src="JS/3D_hover.js?v=acb24cd7" defer></script>
+  <script src="JS/card-3d.js?v=372f0b9b" defer></script>
+  <script src="JS/ceremony-carousel.js?v=4df63cbf" defer></script>
+  <script src="JS/ceremony-lightbox.js?v=e16ea049" defer></script>
+  <script src="JS/katalog.js?v=81d42623" defer></script>
+  <script src="JS/voucher-order.js?v=e4335a65" defer></script>
+  <script src="JS/cookie-consent.js?v=d4753220" defer></script>
+</body>
+</html>

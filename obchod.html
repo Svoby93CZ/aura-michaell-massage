@@ -86,7 +86,7 @@
   </script>
   <!-- Ikona stránky, fonty a hlavní stylesheet -->
   <link rel="icon" type="image/webp" href="galerie/logo.webp" />
-  <link rel="stylesheet" href="style.css?v=5ce188e5" />
+  <link rel="stylesheet" href="style.css?v=ed4f7bca" />
 </head>
 <body class="page-shop">
 <div id="spa-root" data-view="obchod">
@@ -183,7 +183,7 @@
         <div class="shop-section-heading">
           <p class="shop-section-kicker">Darujte chvíli pro sebe</p>
           <h2>Dárkové poukazy</h2>
-          <p>Poukaz můžete vybrat podle hodnoty a věnovat ho někomu, komu přejete odpočinek.</p>
+          <p>Poukaz můžete vybrat podle hodnoty nebo podle masáže a věnovat ho někomu, komu přejete odpočinek.</p>
         </div>
         <div class="shop-gallery" role="group" aria-label="Poukazy k zakoupení">
           <img src="galerie/Poukazy/Poukaz%20200%2C-.webp" alt="Poukaz v hodnotě 200 Kč" data-lightbox="shop-vouchers" data-full="galerie/Poukazy/Poukaz%20200%2C-.webp" loading="lazy" decoding="async" fetchpriority="low"
@@ -202,15 +202,20 @@
             srcset="galerie/Poukazy/Poukaz%202000%2C-.webp 400w, galerie/Poukazy/Poukaz%202000%2C-.webp 800w, galerie/Poukazy/Poukaz%202000%2C-.webp 1200w"
             sizes="(max-width:720px) 180px, (max-width:1100px) 160px, 180px">
         </div>
+        <div class="shop-vouchers__actions">
+          <a class="shop-vouchers__cta" href="poukaz.html">Objednat poukaz</a>
+        </div>
       </section>
     </section>
 
     <!-- Info o poukazech -->
-    <section class="voucher-info" aria-label="Elektronické poukazy">
-      <p class="voucher-info__lead">Poukazy lze nyní zakoupit buď osobně v salonu, nebo nově elektronicky.</p>
-      <p>Pro poukaz v elektronické podobě je nutné se domluvit po telefonu, nebo osobně při návštěvě salonu.<br>
-         V elektronické podobě si můžete sami zvolit <strong class="voucher-info__highlight">libovolnou hodnotu</strong> poukazu.</p>
-      <p>Po domluvě Vám přes <strong>SMS</strong> napíšu platební údaje a po zaplacení pošlu na e-mail poukaz ve formátu PDF, který si můžete vytisknout nebo uložit do telefonu.</p>
+    <section class="voucher-info" aria-label="Jak koupit poukaz">
+      <p class="voucher-info__lead">Poukaz si nově objednáte přímo tady na webu.</p>
+      <p>Zvolte <strong class="voucher-info__highlight">libovolnou hodnotu</strong> nebo konkrétní masáže z ceníku, připište věnování
+         a vyberte, jestli chcete poukaz poslat e-mailem, nebo si ho vyzvednout vytištěný v salonu.</p>
+      <p>Po odeslání objednávky uvidíte platební údaje s QR kódem. Tištěný poukaz můžete zaplatit i hotově při převzetí.
+         Poukaz dál koupíte také osobně v salonu nebo po telefonické domluvě.</p>
+      <p><a class="voucher-info__link" href="poukaz.html">Objednat dárkový poukaz →</a></p>
     </section>
   </main>
 
@@ -281,6 +286,7 @@
   <script src="JS/ceremony-carousel.js?v=4df63cbf" defer></script>
   <script src="JS/ceremony-lightbox.js?v=e16ea049" defer></script>
   <script src="JS/katalog.js?v=81d42623" defer></script>
+  <script src="JS/voucher-order.js?v=e4335a65" defer></script>
   <script src="JS/cookie-consent.js?v=d4753220" defer></script>
 </body>
 </html>

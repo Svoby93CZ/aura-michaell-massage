@@ -21,7 +21,7 @@
 
   <title>Administrace | Aura Michaell Massage</title>
   <link rel="icon" href="galerie/logo.webp" type="image/webp">
-  <link rel="stylesheet" href="style.css?v=5ce188e5">
+  <link rel="stylesheet" href="style.css?v=ed4f7bca">
 </head>
 <!-- Třídu admin-page--login odebere JS po přihlášení. Je tu rovnou od začátku,
      aby papírové pozadí neproblikávalo a drželo i bez načteného JS. -->
@@ -113,6 +113,13 @@
             <small data-entries-tab-count>Vzkazy návštěvníků</small>
           </span>
         </button>
+        <button class="admin-tab" type="button" data-admin-tab="poukazy" aria-selected="false" aria-controls="panel-poukazy" role="tab">
+          <span class="admin-tab__icon" aria-hidden="true">🎁</span>
+          <span class="admin-tab__text">
+            <strong>Poukazy</strong>
+            <small data-vouchers-tab-count>Objednávky a motivy</small>
+          </span>
+        </button>
       </nav>
 
       <!-- ---------- Panel: Ceník ---------- -->
@@ -180,6 +187,123 @@
 
         <p class="admin-status" data-admin-status role="status" aria-live="polite"></p>
         <div class="admin-entry-list" data-admin-entry-list></div>
+      </section>
+
+      <!-- ---------- Panel: Poukazy ---------- -->
+      <section class="admin-panel" id="panel-poukazy" role="tabpanel" data-admin-panel="poukazy" hidden>
+        <div class="admin-panel__header">
+          <div>
+            <h2>Dárkové poukazy</h2>
+            <p>Objednávky z webu ke schválení, motivy poukazů a nastavení objednávek.</p>
+          </div>
+          <div class="admin-segmented" role="group" aria-label="Části sekce Poukazy">
+            <button class="admin-segmented__item is-active" type="button" data-voucher-view="orders" aria-pressed="true">Objednávky</button>
+            <button class="admin-segmented__item" type="button" data-voucher-view="templates" aria-pressed="false">Motivy</button>
+            <button class="admin-segmented__item" type="button" data-voucher-view="settings" aria-pressed="false">Nastavení</button>
+          </div>
+        </div>
+
+        <!-- Upozornění, proč se objednávky na webu nepřijímají (doplní JS) -->
+        <div class="admin-voucher-alerts" data-voucher-alerts hidden></div>
+
+        <p class="admin-status" data-vouchers-status role="status" aria-live="polite"></p>
+
+        <!-- Objednávky -->
+        <div data-voucher-view-panel="orders">
+          <div class="admin-toolbar">
+            <div class="admin-segmented admin-segmented--wrap" role="group" aria-label="Filtr objednávek">
+              <button class="admin-segmented__item is-active" type="button" data-voucher-filter="new" aria-pressed="true">Nové</button>
+              <button class="admin-segmented__item" type="button" data-voucher-filter="approved" aria-pressed="false">Schválené</button>
+              <button class="admin-segmented__item" type="button" data-voucher-filter="redeemed" aria-pressed="false">Uplatněné</button>
+              <button class="admin-segmented__item" type="button" data-voucher-filter="cancelled" aria-pressed="false">Zrušené</button>
+              <button class="admin-segmented__item" type="button" data-voucher-filter="all" aria-pressed="false">Vše</button>
+            </div>
+            <div class="admin-field admin-field--inline admin-field--grow">
+              <label for="voucher-search">Hledat</label>
+              <input id="voucher-search" type="search" data-voucher-search placeholder="Jméno, e-mail, číslo objednávky nebo kód poukazu…">
+            </div>
+            <button class="admin-action admin-action--secondary" type="button" data-voucher-refresh>Obnovit</button>
+          </div>
+          <div class="admin-voucher-orders" data-voucher-order-list></div>
+        </div>
+
+        <!-- Motivy -->
+        <div data-voucher-view-panel="templates" hidden>
+          <div class="admin-voucher-intro">
+            <p class="admin-field__hint">
+              Zákazník si na webu vybírá jen z motivů se zapnutým „Nabízet k objednání“.
+              Obrázky motivů nahrajte přes GitHub do složky <code>galerie/Poukazy/sablony/</code> —
+              do nabídky se samy doplní zhruba do minuty.
+            </p>
+            <button class="admin-action" type="button" data-voucher-template-new>+ Přidat motiv</button>
+          </div>
+          <div class="admin-voucher-templates" data-voucher-template-list></div>
+        </div>
+
+        <!-- Nastavení -->
+        <div data-voucher-view-panel="settings" hidden>
+          <form class="admin-voucher-settings" data-voucher-settings-form novalidate>
+            <fieldset class="admin-voucher-fieldset">
+              <legend>Objednávky na webu</legend>
+              <label class="admin-check">
+                <input type="checkbox" name="orders_enabled" value="1">
+                <span>Přijímat objednávky poukazů na webu</span>
+              </label>
+              <p class="admin-field__hint">
+                Stránka objednávky funguje, jen když je tohle zapnuté a aspoň jeden motiv se nabízí k objednání.
+                Vypnutím objednávky jen pozastavíte — ty, které už přišly, zůstanou.
+              </p>
+            </fieldset>
+
+            <fieldset class="admin-voucher-fieldset">
+              <legend>Platba převodem (QR kód)</legend>
+              <div class="admin-form__grid">
+                <div class="admin-field">
+                  <label for="voucher-account">Číslo účtu</label>
+                  <input id="voucher-account" name="account_number" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="např. 123456789/0800" aria-describedby="voucher-account-hint">
+                  <p class="admin-field__hint" id="voucher-account-hint" data-voucher-account-hint>IBAN pro QR kód se z čísla účtu spočítá sám.</p>
+                </div>
+                <div class="admin-field">
+                  <label for="voucher-account-name">Jméno příjemce</label>
+                  <input id="voucher-account-name" name="account_name" type="text" maxlength="35" placeholder="např. Aura Michaell Massage">
+                  <p class="admin-field__hint">Ukáže se zákazníkovi v bankovní aplikaci při placení.</p>
+                </div>
+              </div>
+              <p class="admin-field__hint">
+                Dokud tu není číslo účtu, QR kód se zákazníkům neukáže — dozví se jen, že jim platební údaje pošlete.
+              </p>
+            </fieldset>
+
+            <fieldset class="admin-voucher-fieldset">
+              <legend>Částky a platnost</legend>
+              <div class="admin-form__grid">
+                <div class="admin-field admin-field--full">
+                  <label for="voucher-presets">Částky k výběru jedním kliknutím (Kč)</label>
+                  <input id="voucher-presets" name="preset_amounts" type="text" inputmode="numeric" autocomplete="off" placeholder="500, 1000, 1500, 2000">
+                  <p class="admin-field__hint">Oddělte je čárkou, nejvýš 8 částek. Můžou být i mimo rozsah vlastní částky.</p>
+                </div>
+                <div class="admin-field">
+                  <label for="voucher-min">Vlastní částka od (Kč)</label>
+                  <input id="voucher-min" name="min_amount" type="number" min="1" max="100000" step="1" required>
+                </div>
+                <div class="admin-field">
+                  <label for="voucher-max">Vlastní částka do (Kč)</label>
+                  <input id="voucher-max" name="max_amount" type="number" min="1" max="100000" step="1" required>
+                </div>
+                <div class="admin-field">
+                  <label for="voucher-validity">Platnost poukazu (měsíců)</label>
+                  <input id="voucher-validity" name="validity_months" type="number" min="1" max="60" step="1" required>
+                  <p class="admin-field__hint">Počítá se ode dne schválení.</p>
+                </div>
+              </div>
+            </fieldset>
+
+            <p class="admin-status" data-voucher-settings-status role="status" aria-live="polite"></p>
+            <div class="admin-voucher-settings__footer">
+              <button class="admin-action" type="submit" data-voucher-settings-submit>Uložit nastavení</button>
+            </div>
+          </form>
+        </div>
       </section>
     </div>
 
@@ -352,14 +476,186 @@
         </form>
       </div>
     </div>
+
+    <!-- ============ Detail objednávky poukazu ============ -->
+    <div class="admin-modal" data-voucher-order-modal hidden>
+      <div class="admin-modal__backdrop" data-voucher-order-close></div>
+      <div class="admin-modal__dialog admin-modal__dialog--wide" role="dialog" aria-modal="true" aria-labelledby="voucher-order-title">
+        <header class="admin-modal__header">
+          <div class="admin-modal__heading">
+            <h3 id="voucher-order-title">Objednávka</h3>
+            <span class="admin-badge" data-voucher-order-badge></span>
+          </div>
+          <button class="admin-icon-button" type="button" data-voucher-order-close aria-label="Zavřít">✕</button>
+        </header>
+
+        <form class="admin-form admin-voucher-editor" data-voucher-order-form novalidate>
+          <div class="admin-voucher-editor__preview">
+            <div class="admin-voucher-canvas">
+              <canvas data-voucher-order-canvas role="img" aria-label="Náhled poukazu"></canvas>
+              <p class="admin-voucher-canvas__empty" data-voucher-order-canvas-empty hidden></p>
+            </div>
+            <div class="admin-voucher-editor__download">
+              <button class="admin-action" type="button" data-voucher-order-download>Stáhnout obrázek (JPG)</button>
+              <p class="admin-field__hint" data-voucher-order-download-hint></p>
+            </div>
+          </div>
+
+          <div class="admin-voucher-editor__body">
+            <dl class="admin-voucher-facts" data-voucher-order-facts></dl>
+
+            <div class="admin-voucher-items">
+              <h4>Obsah objednávky</h4>
+              <ul data-voucher-order-items></ul>
+              <p class="admin-voucher-items__total">Celkem <strong data-voucher-order-total></strong></p>
+            </div>
+
+            <div class="admin-voucher-note" data-voucher-order-customer-note hidden>
+              <strong>Poznámka zákazníka</strong>
+              <p data-voucher-order-customer-note-text></p>
+            </div>
+
+            <div class="admin-field">
+              <label for="voucher-order-template">Motiv</label>
+              <select id="voucher-order-template" name="template_id"></select>
+            </div>
+
+            <div class="admin-field">
+              <label for="voucher-order-text">Text na poukazu</label>
+              <textarea id="voucher-order-text" name="voucher_text" rows="3" maxlength="600" aria-describedby="voucher-order-text-hint"></textarea>
+              <p class="admin-field__hint" id="voucher-order-text-hint">Nechte prázdné a text se sestaví z objednávky (ukázka je v poli šedě). Každý řádek bude na poukazu zvlášť.</p>
+            </div>
+
+            <div class="admin-field">
+              <label for="voucher-order-dedication">Věnování</label>
+              <textarea id="voucher-order-dedication" name="dedication" rows="3" maxlength="300"></textarea>
+            </div>
+
+            <div class="admin-form__grid admin-form__grid--tight">
+              <div class="admin-field">
+                <label for="voucher-order-valid">Platí do</label>
+                <input id="voucher-order-valid" name="valid_until" type="date" aria-describedby="voucher-order-valid-hint">
+                <p class="admin-field__hint" id="voucher-order-valid-hint" data-voucher-order-valid-hint>Při schválení se doplní samo.</p>
+              </div>
+              <div class="admin-field admin-field--checks admin-voucher-paid">
+                <label class="admin-check">
+                  <input type="checkbox" name="paid" value="1">
+                  <span>Zaplaceno</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="admin-field">
+              <label for="voucher-order-admin-note">Poznámka pro sebe</label>
+              <textarea id="voucher-order-admin-note" name="admin_note" rows="2" maxlength="2000" placeholder="Zákazník ji neuvidí."></textarea>
+            </div>
+
+            <p class="admin-status" data-voucher-order-status role="status" aria-live="polite"></p>
+          </div>
+
+          <footer class="admin-modal__footer admin-voucher-editor__footer">
+            <div class="admin-voucher-editor__footer-side">
+              <button class="admin-action admin-action--small admin-action--danger" type="button" data-voucher-order-delete>Smazat</button>
+              <a class="admin-action admin-action--small admin-action--secondary" href="#" data-voucher-order-mail>Napsat zákazníkovi</a>
+            </div>
+            <div class="admin-voucher-editor__footer-main" data-voucher-order-actions></div>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ Editor motivu poukazu ============ -->
+    <div class="admin-modal" data-voucher-template-modal hidden>
+      <div class="admin-modal__backdrop" data-voucher-template-close></div>
+      <div class="admin-modal__dialog admin-modal__dialog--wide" role="dialog" aria-modal="true" aria-labelledby="voucher-template-title">
+        <header class="admin-modal__header">
+          <h3 id="voucher-template-title">Nový motiv</h3>
+          <button class="admin-icon-button" type="button" data-voucher-template-close aria-label="Zavřít">✕</button>
+        </header>
+
+        <form class="admin-form admin-voucher-editor" data-voucher-template-form novalidate>
+          <div class="admin-voucher-editor__preview">
+            <div class="admin-voucher-canvas admin-voucher-canvas--editable" data-voucher-area-editor>
+              <canvas data-voucher-template-canvas role="img" aria-label="Náhled motivu s ukázkovým textem"></canvas>
+              <div class="admin-voucher-area" data-voucher-area hidden>
+                <span class="admin-voucher-area__handle" data-voucher-area-handle aria-hidden="true"></span>
+              </div>
+              <p class="admin-voucher-canvas__empty" data-voucher-template-canvas-empty>Vyberte obrázek motivu.</p>
+            </div>
+            <p class="admin-field__hint">
+              Tažením po obrázku nakreslete oblast, kam se napíše text poukazu. Oblast jde posunout
+              a za pravý dolní roh zvětšit. Písmo se do ní vždy přizpůsobí samo.
+            </p>
+            <label class="admin-check">
+              <input type="checkbox" data-voucher-template-long-sample>
+              <span>Ukázat delší text (víc masáží a věnování)</span>
+            </label>
+          </div>
+
+          <div class="admin-voucher-editor__body">
+            <div class="admin-field">
+              <label for="voucher-template-name">Název motivu *</label>
+              <input id="voucher-template-name" name="name" type="text" required maxlength="60" placeholder="např. Vánoční">
+              <p class="admin-field__hint">Zákazník ho uvidí při výběru motivu.</p>
+            </div>
+
+            <div class="admin-field">
+              <label for="voucher-template-image">Obrázek *</label>
+              <select id="voucher-template-image" name="image_path" required></select>
+              <p class="admin-field__hint" data-voucher-template-image-hint>Obrázky se berou ze složky <code>galerie/Poukazy/sablony/</code>.</p>
+            </div>
+
+            <fieldset class="admin-voucher-fieldset admin-voucher-fieldset--compact">
+              <legend>Oblast pro text (v % obrázku)</legend>
+              <div class="admin-voucher-area-inputs">
+                <div class="admin-field">
+                  <label for="voucher-area-left">Zleva</label>
+                  <input id="voucher-area-left" name="text_left" type="number" min="0" max="95" step="0.5" required>
+                </div>
+                <div class="admin-field">
+                  <label for="voucher-area-top">Shora</label>
+                  <input id="voucher-area-top" name="text_top" type="number" min="0" max="95" step="0.5" required>
+                </div>
+                <div class="admin-field">
+                  <label for="voucher-area-width">Šířka</label>
+                  <input id="voucher-area-width" name="text_width" type="number" min="5" max="100" step="0.5" required>
+                </div>
+                <div class="admin-field">
+                  <label for="voucher-area-height">Výška</label>
+                  <input id="voucher-area-height" name="text_height" type="number" min="5" max="100" step="0.5" required>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="admin-field">
+              <label for="voucher-template-color">Barva textu</label>
+              <input id="voucher-template-color" name="text_color" type="color" value="#3b2a1e">
+            </div>
+
+            <label class="admin-check">
+              <input type="checkbox" name="available" value="1">
+              <span>Nabízet k objednání na webu</span>
+            </label>
+
+            <p class="admin-status" data-voucher-template-status role="status" aria-live="polite"></p>
+          </div>
+
+          <footer class="admin-modal__footer admin-voucher-editor__footer">
+            <button class="admin-action admin-action--secondary" type="button" data-voucher-template-close>Zrušit</button>
+            <button class="admin-action" type="submit" data-voucher-template-submit>Uložit motiv</button>
+          </footer>
+        </form>
+      </div>
+    </div>
   </div>
 
   <script src="JS/logo-draw.js?v=9480dca5" defer></script>
   <script src="JS/vendor/supabase-2.118.0.js?v=ee3be8de"></script>
   <script src="JS/supabase-config.js?v=93adcc46"></script>
-  <script src="JS/gallery-manifest.js?v=c439c043"></script>
+  <script src="JS/gallery-manifest.js?v=dd8f8eb0"></script>
   <script src="JS/admin.js?v=4178f47a"></script>
   <script src="JS/admin-services.js?v=ad33c9b5"></script>
   <script src="JS/admin-gallery.js?v=711c1ee7"></script>
+  <script src="JS/admin-vouchers.js?v=c16c8dd6"></script>
 </body>
 </html>

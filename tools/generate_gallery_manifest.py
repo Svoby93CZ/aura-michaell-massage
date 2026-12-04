@@ -8,8 +8,9 @@ Apache ma v .htaccess "Options -Indexes", takze prohlizec si obsah slozky
 sam zjistit neumi. Tenhle skript proto seznamy souboru zapise do statickych
 promennych, ktere admin.html nacte:
 
-    window.GALLERY_MASAZE  - galerie/masaze/*  (obrazky k jednotlivym masazim)
-    window.GALLERY_PROSTOR - galerie/*         (fotky salonu na hlavni strance)
+    window.GALLERY_MASAZE          - galerie/masaze/*           (obrazky k jednotlivym masazim)
+    window.GALLERY_PROSTOR         - galerie/*                  (fotky salonu na hlavni strance)
+    window.GALLERY_POUKAZY_SABLONY - galerie/Poukazy/sablony/*  (motivy darkovych poukazu)
 
 Po pridani noveho obrazku do galerie skript znovu spustte.
 """
@@ -44,15 +45,20 @@ def list_images(folder: Path, prefix: str) -> list[str]:
 def main() -> int:
     masaze = list_images(GALLERY / "masaze", "galerie/masaze/")
     prostor = list_images(GALLERY, "galerie/")
+    sablony = list_images(GALLERY / "Poukazy" / "sablony", "galerie/Poukazy/sablony/")
 
     lines = [HEADER]
-    for variable, paths in (("GALLERY_MASAZE", masaze), ("GALLERY_PROSTOR", prostor)):
+    for variable, paths in (
+        ("GALLERY_MASAZE", masaze),
+        ("GALLERY_PROSTOR", prostor),
+        ("GALLERY_POUKAZY_SABLONY", sablony),
+    ):
         body = json.dumps(paths, ensure_ascii=False, indent=2)
         lines.append(f"window.{variable} = {body};\n")
 
     TARGET.write_text("\n".join(lines), encoding="utf-8")
-    print(f"Zapsano {len(masaze)} obrazku masazi a {len(prostor)} obrazku galerie "
-          f"do {TARGET.relative_to(ROOT)}")
+    print(f"Zapsano {len(masaze)} obrazku masazi, {len(prostor)} obrazku galerie "
+          f"a {len(sablony)} motivu poukazu do {TARGET.relative_to(ROOT)}")
     return 0
 
 

@@ -12,6 +12,9 @@ o open-source projekt — podrobnosti v sekci [Autorská práva](#-autorská-pr�
 - Prezentace salonu, masáží a ceremonií, přizpůsobená desktopu i mobilu
 - Ceník masáží načítaný z databáze, se statickou zálohou pro případ výpadku
 - Galerie salonu, ceremonií a dárkových poukazů
+- Objednávka dárkového poukazu přímo na webu: motiv, částka nebo masáže
+  z ceníku, věnování, digitální nebo tištěný poukaz. Platí se převodem
+  přes QR kód, tištěný poukaz i hotově při převzetí
 - Moderovaná kniha návštěv — vzkazy se zobrazí až po schválení
 - Přihlášení k odběru novinek e-mailem v patičce, s potvrzením odběru
   e-mailem (double opt-in), a malá bublina, která na odběr upozorní
@@ -22,7 +25,7 @@ o open-source projekt — podrobnosti v sekci [Autorská práva](#-autorská-pr�
 - Rezervace termínů přes Reservio
 - Souhlas s cookies a stránka zásad ochrany osobních údajů (GDPR). Google Analytics,
   mapa a recenze se načtou až se souhlasem, fonty jsou uložené přímo na webu
-- Neveřejná administrace ceníku, galerie a knihy návštěv
+- Neveřejná administrace ceníku, galerie, knihy návštěv a poukazů
 
 ## 🛠️ Technologie
 
@@ -31,6 +34,7 @@ o open-source projekt — podrobnosti v sekci [Autorská práva](#-autorská-pr�
 - **[Supabase](https://supabase.com)** — databáze a přihlášení do administrace.
   Kdo smí data číst a měnit, hlídají pravidla RLS přímo v databázi.
 - **[Resend](https://resend.com)** — e-mailové upozornění na nový vzkaz
+  a na novou objednávku poukazu
 - **[Brevo](https://www.brevo.com)** — seznam odběratelů a rozesílání newsletteru.
   Web s Brevo komunikuje jen přes databázi, prohlížeč návštěvníka se k němu
   nepřipojuje
@@ -41,8 +45,8 @@ V repozitáři nejsou žádná hesla ani tajné klíče. Klíč Supabase
 v `JS/supabase-config.js` je veřejný (*publishable*) klíč určený pro prohlížeč;
 tajné údaje jsou uložené mimo repozitář v Supabase Vault.
 
-Knihovny Supabase a three.js jsou uložené přímo na webu v pevné verzi
-(`JS/vendor/`), ne načítané z cizího CDN. Přihlášení do administrace platí
+Knihovny Supabase, three.js a generátor QR kódů jsou uložené přímo na webu
+v pevné verzi (`JS/vendor/`), ne načítané z cizího CDN. Přihlášení do administrace platí
 jen v kartě prohlížeče, kde proběhlo: na veřejných stránkách běží skripty
 třetích stran (Analytics, recenze), proto ho tyto stránky při načtení mažou.
 
@@ -54,6 +58,7 @@ třetích stran (Analytics, recenze), proto ho tyto stránky při načtení maž
 ├── about.html              # O salonu
 ├── ceremonie.html          # Ceremoniální a rituální služby
 ├── obchod.html             # Obchod / doplňkové nabídky
+├── poukaz.html             # Objednávka dárkového poukazu
 ├── msginfo.html            # Přehled služeb a ceník
 ├── privacy-policy.html     # Ochrana osobních údajů (GDPR)
 ├── admin.html              # Administrace (neveřejná)
@@ -66,6 +71,7 @@ třetích stran (Analytics, recenze), proto ho tyto stránky při načtení maž
 │   ├── supabase-config.js   # Napojení na Supabase
 │   ├── guestbook.js         # Kniha návštěv
 │   ├── newsletter.js        # Přihlášení k odběru novinek
+│   ├── voucher-order.js     # Objednávka poukazu a QR platba
 │   ├── katalog.js           # Filtrování katalogu služeb
 │   ├── cookie-consent.js    # Souhlas s cookies
 │   ├── ceremony-carousel.js # Karusel ceremonií
@@ -74,13 +80,15 @@ třetích stran (Analytics, recenze), proto ho tyto stránky při načtení maž
 │   ├── card-3d.js           # 3D karta / vizuální efekty
 │   ├── logo-draw.js         # Kreslící animace loga
 │   ├── gallery-manifest.js  # Seznam obrázků (generovaný)
-│   ├── vendor/              # Supabase a three.js v pevné verzi (bez CDN)
-│   └── admin*.js            # Administrace
+│   ├── vendor/              # Supabase, three.js a QR kódy v pevné verzi (bez CDN)
+│   ├── admin-vouchers.js    # Administrace poukazů: objednávky, motivy, nastavení
+│   └── admin*.js            # Ostatní administrace
 ├── fonts/                  # Fonty webu (místo Google Fonts)
 ├── galerie/                # Obrázky
 │   ├── masaze/             # Masáže
 │   ├── ceremonie/          # Ceremonie
 │   └── Poukazy/            # Dárkové poukazy
+│       └── sablony/        # Motivy poukazů pro objednávky (viz README uvnitř)
 ├── .github/workflows/      # Automatická údržba souborů
 └── tools/                  # Pomocné skripty
     ├── generate_gallery_manifest.py  # Obnoví seznam obrázků
@@ -102,10 +110,36 @@ Schéma je rozdělené do SQL souborů, které se spouštějí v Supabase SQL Ed
 | `supabase-services.sql` | Ceník masáží |
 | `supabase-services-seed.sql` | Prvotní naplnění ceníku |
 | `supabase-gallery.sql` | Galerie salonu na hlavní stránce |
+| `supabase-vouchers.sql` | Objednávky dárkových poukazů, motivy a nastavení |
 
 Ceník na `msginfo.html` a galerie na hlavní stránce se načítají z databáze.
 Statický obsah přímo v HTML zůstává jako záloha pro případ, že by databáze
 nebo JavaScript neodpověděly.
+
+## 🎁 Objednávky poukazů
+
+1. Zákazník na `poukaz.html` vybere motiv, částku nebo masáže z ceníku
+   (dají se kombinovat), napíše věnování a zvolí digitální nebo tištěný
+   poukaz. Cenu spočítá databáze znovu z ceníku, prohlížeči se nevěří.
+2. Po odeslání dostane číslo objednávky a QR kód pro platbu převodem.
+   QR kód vzniká přímo v prohlížeči (formát QR Platba), žádná platební
+   brána se nepoužívá. Tištěný poukaz jde zaplatit i hotově při převzetí.
+3. Objednávka se objeví v administraci v záložce **Poukazy** a správce
+   dostane upozornění e-mailem. V administraci se objednávka zkontroluje,
+   označí jako zaplacená, schválí a poukaz se stáhne jako obrázek (JPG).
+   Zákazníkovi se pošle z administrace přes tlačítko **Napsat zákazníkovi**.
+
+Zprovoznění:
+
+1. V Supabase SQL Editoru spustit `supabase-vouchers.sql`.
+2. Obrázky motivů nahrát do `galerie/Poukazy/sablony/`
+   (návod je v [README v té složce](galerie/Poukazy/sablony/README.md)).
+3. V administraci **Poukazy → Motivy** motivy přidat a vyznačit na nich
+   místo pro text.
+4. V **Poukazy → Nastavení** vyplnit číslo účtu a objednávky zapnout.
+
+Které motivy se zrovna nabízejí (třeba vánoční jen v zimě), se přepíná
+v administraci, obrázky můžou ve složce zůstat.
 
 ## 💻 Spuštění u sebe
 
@@ -179,4 +213,4 @@ dovoleno bez písemného souhlasu kopírovat ani dál používat.
 
 ---
 
-**Poslední aktualizace:** 06.10.2026
+**Poslední aktualizace:** 04.12.2026

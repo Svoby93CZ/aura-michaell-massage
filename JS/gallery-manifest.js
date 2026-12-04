@@ -82,3 +82,5 @@ window.GALLERY_PROSTOR = [
   "galerie/sm-m3.webp",
   "galerie/sm-m4.webp"
 ];
+
+window.GALLERY_POUKAZY_SABLONY = [];
